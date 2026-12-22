@@ -226,7 +226,7 @@ python main_rs_gpu.py --names rs05 --point 33 --dedup-mode none --save-mats --fo
 ### 7.4 云端（AutoDL）同款指令
 
 ```bash
-ssh -p 41087 root@connect.westc.seetacloud.com
+ssh -p PORT user@HOST
 cd /root/autodl-tmp/render_code/I_render_stimuli_python
 export XYZ_BASE=/root/autodl-tmp/original_image_XYZ
 source /root/miniconda3/bin/activate deepskin

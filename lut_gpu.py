@@ -28,7 +28,15 @@ from data_io import load_lut
 
 
 def _fillmissing_nearest_1d(x: np.ndarray) -> np.ndarray:
-    """等价 MATLAB fillmissing(x, 'nearest')：用最近的非缺失值填充 NaN/Inf。"""
+    """等价 MATLAB fillmissing(x, 'nearest')：用最近的非缺失值填充 NaN/Inf。
+
+    实现说明（2026-12-10 修正）：
+      原实现 nearest = valid_idx[np.argmin(np.abs(valid_idx[:, None] - miss_idx), axis=0)]
+      会生成 (有效数 x 缺失数) 的 float64 矩阵，内存 O(M^2)。整图渲染（182 万像素）时
+      只要有几千个 NaN，就会分配数十 GB（实测 1.81e6 x 5893 x 8B ≈ 85GB），进程 OOM。
+      改用 searchsorted 在有序 valid_idx 中定位左右邻，内存 O(M)，且结果逐元素一致
+      （已在 0.1% / 1% / 5% NaN 三档上与原实现比对，完全相等）。
+    """
     mask = np.isnan(x) | np.isinf(x)
     if not mask.any():
         return x
@@ -37,7 +45,14 @@ def _fillmissing_nearest_1d(x: np.ndarray) -> np.ndarray:
     if valid_idx.size == 0:
         return x  # 全列缺失：MATLAB 报错，clip 阶段最终置 0
     miss_idx = np.flatnonzero(mask)
-    nearest = valid_idx[np.argmin(np.abs(valid_idx[:, None] - miss_idx), axis=0)]
+    pos = np.searchsorted(valid_idx, miss_idx)
+    left = np.clip(pos - 1, 0, valid_idx.size - 1)
+    right = np.clip(pos, 0, valid_idx.size - 1)
+    left_idx = valid_idx[left]
+    right_idx = valid_idx[right]
+    # 平局取左，与 np.argmin 取首个最小值的语义一致
+    choose_left = np.abs(miss_idx - left_idx) <= np.abs(right_idx - miss_idx)
+    nearest = np.where(choose_left, left_idx, right_idx)
     x[miss_idx] = x[nearest]
     return x
 

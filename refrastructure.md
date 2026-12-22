@@ -1,4 +1,4 @@
-D:\work\VIVOSkinExpe\PeggySkinBackup\A_code\C_VIVO_skin_project\I_render_stimuli这个项目 我打算放到远程云实例上去跑（inst1指令ssh -p 54536 root@connect.westc.seetacloud.com密码HfzVla8XwNaD），用GPU，可以渲染得快一些（现在主要是img_AddRender_simp里面noFaceRGB=lut3d_xyz2rgbKDitp1(xyz2(logicalIndex, :), datafile);需要knnsearch太慢了）我觉得放到GPU上应该可以快一些，但是是不是需要先把代码转成python版本，那你能否在D:\work\VIVOSkinExpe\PeggySkinBackup\A_code\C_VIVO_skin_project下面新写一个I_render_stimuli_python项目？先和我讨论思路可行性，我同意了你再开写
+D:\work\VIVOSkinExpe\PeggySkinBackup\A_code\C_VIVO_skin_project\I_render_stimuli这个项目 我打算放到远程云实例上去跑（inst1（连接信息已省略）。用GPU，可以渲染得快一些（现在主要是img_AddRender_simp里面noFaceRGB=lut3d_xyz2rgbKDitp1(xyz2(logicalIndex, :), datafile);需要knnsearch太慢了）我觉得放到GPU上应该可以快一些，但是是不是需要先把代码转成python版本，那你能否在D:\work\VIVOSkinExpe\PeggySkinBackup\A_code\C_VIVO_skin_project下面新写一个I_render_stimuli_python项目？先和我讨论思路可行性，我同意了你再开写
 
 一、瓶颈精确定位（代码级证据）
 慢的根源就是 lut3d_xyz2rgbKDitp1.m，它做了三件低效的事：
